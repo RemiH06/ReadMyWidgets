@@ -79,10 +79,13 @@ test('model: peso, autocontenido, sin fuente y determinista (RNF-01, RNF-02, RNF
 
 test('discoball: anillos de espejos, uno de cada tres teñido, y cada espejo con su retraso', () => {
   const svg = disco.files.get('model-discoball-dark.svg');
-  const tiles = svg.match(/<use href="#t\d+" class="t [as]"/g);
+  const tiles = svg.match(/<use href="#t\d+" class="t (?:s|c\d)"/g);
   assert.ok(tiles.length > 300 && tiles.length < 500, `${tiles.length} espejos`);
-  const tinted = tiles.filter((t) => t.endsWith('a"')).length / tiles.length;
+  const tinted = tiles.filter((t) => !t.includes('class="t s"')).length / tiles.length;
   assert.ok(tinted > 0.25 && tinted < 0.42, `teñidos: ${tinted}`);
+  // Varios colores de la paleta, no uno solo: cada tinte se usa en algún espejo.
+  const used = new Set(tiles.map((t) => t.match(/class="t (c\d)"/)?.[1]).filter(Boolean));
+  assert.equal(used.size, tokens.disco.tints.dark.length);
   // Dos retrasos por espejo (giro y luz), de una vuelta como mucho.
   for (const [, a, b] of svg.matchAll(/animation-delay:(-?\d+)ms,(-?\d+)ms/g)) for (const d of [a, b]) assert.ok(d <= 0 && d > -18000);
   assert.equal(svg.match(/animation-delay/g).length, tiles.length);
@@ -106,6 +109,13 @@ test('discoball: la silueta se separa de la página en los dos temas (RNF-03)', 
   for (const t of Object.values(tokens.themes)) {
     const best = Math.max(contrast(tokens.disco.core, t.page), contrast(tokens.disco.silver, t.page));
     assert.ok(best >= 3, t.page);
+  }
+});
+
+test('discoball: cada tinte ≥ 3:1 contra la página del tema (RNF-03)', () => {
+  for (const [theme, colors] of Object.entries(tokens.disco.tints)) {
+    assert.ok(colors.length >= 4, theme);
+    for (const c of colors) assert.ok(contrast(c, tokens.themes[theme].page) >= 3, `${theme} ${c}`);
   }
 });
 

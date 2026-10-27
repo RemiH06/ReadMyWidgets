@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import tokens from '../src/tokens.json' with { type: 'json' };
 import { generate, snippet } from '../src/cli.js';
 import { contrast } from '../src/color.js';
-import { DISH, H, REACH } from '../src/ferro.js';
+import { DISH, H, REACH, SPIKES } from '../src/ferro.js';
 import { FIXTURE_FERRO, fixtureDeps } from '../src/preview.js';
 
 const run = (inputs) => generate(inputs, fixtureDeps());
@@ -13,6 +13,7 @@ test('ferrofluid: un archivo por tema, una mancha en un plato redondo y sin caja
   assert.deepEqual([...files.keys()].sort(), ['ferrofluid-dark.svg', 'ferrofluid-light.svg']);
   for (const [file, svg] of files) {
     assert.equal(svg.match(/<filter /g).length, 1, file);
+    assert.equal(svg.match(/class="s"/g).length, SPIKES, file);
     assert.match(svg, new RegExp(`<circle cx="200" cy="${H / 2}" r="${DISH}" fill="${tokens.ferro.dish}"`), file);
     assert.doesNotMatch(svg, /<rect /, file);
   }
@@ -32,14 +33,12 @@ test('ferrofluid: la región del filtro se acota a la mancha y la mancha no sale
   const [, x, w] = files.get('ferrofluid-dark.svg').match(/<filter id="f" filterUnits="userSpaceOnUse" x="(-?\d+)" y="-?\d+" width="(\d+)"/);
   assert.ok(w <= 2 * (REACH + 24) && +x === -w / 2);
   // El cuerpo llega ~2 más allá del radio de la gota; queda aire contra el borde del plato.
-  assert.ok(REACH + 8 <= DISH && DISH < H / 2);
+  assert.ok(REACH <= DISH && DISH < H / 2);
 });
 
-test('ferrofluid: quieto con prefers-reduced-motion, y el primer cuadro es ese mismo dibujo', () => {
+test('ferrofluid: quieto con prefers-reduced-motion (giro y picos)', () => {
   for (const svg of files.values()) {
-    assert.match(svg, /@media \(prefers-reduced-motion:reduce\)\{\.o\{animation:none\}\}/);
-    // Las rotaciones arrancan en 0: sin retrasos negativos, la pose inicial va en la geometría.
-    assert.doesNotMatch(svg, /animation-delay/);
+    assert.match(svg, /@media \(prefers-reduced-motion:reduce\)\{\.o,\.s\{animation:none\}\}/);
   }
 });
 

@@ -68,8 +68,8 @@ sabe, el estado de cada proyecto, lo das tú.
     <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/nixie/nixie-commits-dark.svg"><img src="docs/gallery/nixie/nixie-commits-light.svg" width="400" alt="RemiH06: 799 commits en 2026"></picture><br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/nixie/nixie-stars-dark.svg"><img src="docs/gallery/nixie/nixie-stars-light.svg" width="400" alt="RemiH06: 23 estrellas en sus repos públicos"></picture></td>
   </tr>
   <tr>
-    <td><b>Ferrofluido</b><br><code>ferrofluid: true</code><br>Decorativo, sin datos: una mancha de ferrofluido negro en un plato redondo, con gotas que se separan y se vuelven a juntar alrededor del centro, como sobre un imán.</td>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/ferrofluid/ferrofluid-dark.svg"><img src="docs/gallery/ferrofluid/ferrofluid-light.svg" width="400" alt="Ferrofluido: una mancha negra que se estira y se junta sobre un imán"></picture></td>
+    <td><b>Ferrofluido</b><br><code>ferrofluid: true</code><br>Decorativo, sin datos: una mancha de ferrofluido negro con picos que respiran en un plato redondo, como sobre un imán.</td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/ferrofluid/ferrofluid-dark.svg"><img src="docs/gallery/ferrofluid/ferrofluid-light.svg" width="400" alt="Ferrofluido: una mancha negra con picos que se levantan sobre un imán"></picture></td>
   </tr>
   <tr>
     <td><b>Objeto 3D</b><br><code>model: discoball</code><br>Una bola disco que gira despacio: anillos de espejos plateados, uno de cada tres teñido de rojo, que destellan al pasar por la luz. O tu propio modelo: <code>model: ruta/al/modelo.glb</code>, sombreado plano y en cuadros.</td>
@@ -210,7 +210,7 @@ la variable de entorno `GITHUB_TOKEN`.
 - `banner` `true` para el banner pizarrón (`banner-dark.svg` y `-light.svg`).
 - `text` Texto del banner y de la matriz en modo `text`. Si no cabe en 2 líneas del banner, o una palabra no cabe en una, la corrida falla en vez de cortarlo.
 - `matrix` Lista de modos de la matriz Glyph, un archivo por modo (`matrix-text-dark.svg` y `-light.svg`, etc.): `text` (`text`, o `user`, en letras de 5×5; si cabe se queda quieto, si no corre un LED por paso), `pulse` (una onda que sale del centro) y `fluid` (manchas de luz que derivan). Las letras son A-Z, 0-9, espacio y `- . , : ! ?`; los acentos se quitan y cualquier otro carácter hace fallar la corrida.
-- `ferrofluid` `true` para el ferrofluido (`ferrofluid-dark.svg` y `-light.svg`): una mancha negra animada en un plato redondo, sin datos. No lleva caja, así que `background` no le cambia nada.
+- `ferrofluid` `true` para el ferrofluido (`ferrofluid-dark.svg` y `-light.svg`): una mancha negra con picos animada en un plato redondo, sin datos. No lleva caja, así que `background` no le cambia nada.
 - `model` `discoball` para la bola disco, o la ruta en tu repo de un `.glb` (`model-<nombre>-dark.svg` y `-light.svg`). El `.glb` va sin compresión (sin Draco, meshopt ni cuantización: en glTF-Transform, `gltf-transform copy`), con todo adentro y solo triángulos; se usa el color base de cada material, sin texturas. Se dibuja en cuadros con sombreado plano, y si no cabe en 100 KB la corrida falla diciendo cuántos triángulos trae y cuántos caben: de 150 a 200 con 24 cuadros, según el modelo.
 - `frames` Cuadros por vuelta del `.glb`, de 4 a 72 (por defecto 24). Menos cuadros dejan entrar más triángulos.
 - `iching` `true` para tus últimas 52 semanas completas (lunes a domingo) como hexagramas del I Ching (`iching-dark.svg` y `-light.svg`). Línea entera si ese día, o ese fin de semana, tuvo al menos una contribución; partida si no.

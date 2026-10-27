@@ -1,7 +1,7 @@
 // Objeto 3D girando (widget F), como los de
 // 37.iroFactory/shared/components/model-stage/model-stage.js. Dos fuentes:
 //   discoball  la bola disco de model-stage: anillos de espejos plateados, uno
-//              de cada tres (al azar) teñido del acento, con inclinación al azar por espejo
+//              de cada tres (al azar) teñido de una paleta del tema, con inclinación al azar por espejo
 //   un .glb    del consumidor, sin compresión (meshopt y Draco piden dependencia)
 // Dentro de `<img>` no hay JS: girarlo con el mouse no se puede.
 //
@@ -28,7 +28,7 @@ import { random } from './nixie.js';
 const H = 220;
 const CX = W / 2;
 const CY = H / 2;
-const R = 96; // radio del objeto en pantalla
+const R = 104; // radio del objeto en pantalla: la bola llena el alto del widget
 const SPIN = 18000; // una vuelta, ms (model-stage: 0.35 rad/s)
 const MAX = 100 * 1024; // RNF-01, como en cli.js
 export const FRAMES = [4, 72]; // cuadros por vuelta del GLB
@@ -80,7 +80,8 @@ function keyframes() {
 
 function discoball(t) {
   const d = tokens.disco;
-  const colors = { s: mix(d.silver, t.accent, 0.18), a: mix(d.silver, t.accent, 0.75) };
+  // Plata para la mayoría; cada tinte es la paleta del tema mezclada con plata, con más peso que el brillo.
+  const tints = d.tints[t.theme].map((c) => mix(d.silver, c, 0.92));
   const rand = random(SEED);
   const dφ = Math.PI / RINGS;
   const defs = [];
@@ -98,14 +99,15 @@ function discoball(t) {
       const θ = ((j + (i % 2) * 0.5) / count) * 360;
       const tilt = (rand() - 0.5) * 2 * TILT;
       // Al azar y no `k % 3` como en model-stage: con anillos parejos, el índice dibuja diagonales.
-      const tint = rand() < 1 / 3;
+      const tinted = rand() < 1 / 3;
+      const tint = tinted ? Math.floor(rand() * tints.length) : -1;
       const delay = (deg) => -Math.round(((((deg % 360) + 360) % 360) / 360) * SPIN);
       // De espaldas no se ve aunque la inclinación lo ponga de frente a la luz.
       const front = Math.cos(rad(θ)) > 0;
       const o = front ? glow(θ + tilt) : 0;
       const pose = front ? ` transform="translate(${n(Math.sin(rad(θ)))} 0) scale(${n(Math.cos(rad(θ)))} 1)"` : '';
       tiles.push(
-        `<use href="#t${i}" class="t ${tint ? 'a' : 's'}"${pose} opacity="${n(o)}" ` +
+        `<use href="#t${i}" class="t ${tinted ? `c${tint}` : 's'}"${pose} opacity="${n(o)}" ` +
           `style="animation-delay:${delay(θ)}ms,${delay(θ + tilt)}ms"/>`,
       );
     }
@@ -115,7 +117,8 @@ function discoball(t) {
   }
   const body = `<defs>${defs.join('')}</defs><circle cx="${CX}" cy="${CY}" r="${R}" fill="${d.core}"/>${rings.join('')}`;
   const css =
-    `.s{fill:${colors.s}}.a{fill:${colors.a}}` +
+    `.s{fill:${d.silver}}` +
+    tints.map((c, k) => `.c${k}{fill:${c}}`).join('') +
     `.t{animation:m ${SPIN}ms linear infinite,l ${SPIN}ms linear infinite}${keyframes()}` +
     `@media (prefers-reduced-motion:reduce){.t{animation:none}}`;
   return { body, css };
