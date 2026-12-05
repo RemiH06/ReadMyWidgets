@@ -15,7 +15,7 @@ const R = 70;
 const TILT = -23.5; // inclinación del eje, en grados
 const LOOP = 4 * R; // largo de la franja de continentes (una vuelta)
 const LANDS = 7;
-const PERIOD = 40000; // una vuelta, en milisegundos
+const PERIOD = 14000; // una vuelta, en milisegundos: más lento no se nota a 24-40 px
 const SEED = 0x91a7e7;
 
 // Continentes: manchas de tres elipses superpuestas, repartidas a lo largo de la
