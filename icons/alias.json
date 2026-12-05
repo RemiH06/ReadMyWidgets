@@ -6,5 +6,6 @@
   "YOLO": "ultralytics",
   "Claude Code": "claude",
   "Claude": "claude",
-  "Parselmouth": "praat"
+  "Parselmouth": "praat",
+  "MCP": "modelcontextprotocol"
 }
