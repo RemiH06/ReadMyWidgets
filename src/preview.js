@@ -50,6 +50,7 @@ export const FIXTURE_ICHING = { iching: true, user: 'RemiH06' };
 export const FIXTURE_COLOFON = { stack: FIXTURE_STACK, colofon: true };
 export const FIXTURE_MATRIX = { matrix: ['text', 'pulse', 'fluid'], text: 'Hola, soy Hex' };
 export const FIXTURE_FERRO = { ferrofluid: true };
+export const FIXTURE_GLOBE = { globe: true };
 export const FIXTURE_DISCO = { model: 'discoball' };
 export const FIXTURE_GLB = { model: 'trompo.glb', glb: readFileSync(new URL('trompo.glb', FIXTURES)) };
 
@@ -65,6 +66,7 @@ if (import.meta.main) {
     colofon: FIXTURE_COLOFON,
     matrix: FIXTURE_MATRIX,
     ferrofluid: FIXTURE_FERRO,
+    globe: FIXTURE_GLOBE,
     model: FIXTURE_DISCO,
     glb: FIXTURE_GLB,
     transparent: { repos: FIXTURE_REPOS, stack: FIXTURE_STACK, background: 'transparent' },

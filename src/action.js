@@ -23,6 +23,7 @@ export function inputs(env = process.env) {
     names: get('names') !== 'false',
     matrix: list(get('matrix')),
     ferrofluid: get('ferrofluid') === 'true',
+    globe: get('globe') === 'true',
     model: get('model') || undefined,
     frames: get('frames') ? Number(get('frames')) : undefined,
     background: get('background') || undefined,
