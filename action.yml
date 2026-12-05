@@ -47,6 +47,9 @@ inputs:
   globe:
     description: 'true para el globo: un planeta chico, océano azul y continentes verdes que giran despacio con el eje inclinado. Pensado como ícono junto a un título. Sin datos ni caja.'
     required: false
+  emblems:
+    description: 'Emblemas animados para poner junto a un título en lugar de un emoji, separados por coma: telescope, sprout, abacus, mailbox, toolbox. Un archivo por emblema (emblem-<nombre>). Se mueven poco y con pausas largas; sin datos ni caja.'
+    required: false
   model:
     description: 'Objeto 3D girando despacio: discoball (bola disco de espejos), o la ruta en tu repo de un .glb sin compresión (sin Draco, meshopt ni cuantización), sombreado plano y en cuadros. Si el .glb no cabe en 100 KB, la Action falla y dice cuántos triángulos caben.'
     required: false

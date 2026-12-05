@@ -15,6 +15,7 @@ import { LAYOUTS, W, card, label } from './card.js';
 import { colofon as drawColofon } from './colofon.js';
 import { LABEL as ferroLabel, ferro } from './ferro.js';
 import { LABEL as globeLabel, globe as drawGlobe } from './globe.js';
+import { NAMES as EMBLEMS, emblem as drawEmblem, label as emblemLabel } from './emblem.js';
 import { MONO, iconSource } from './icons.js';
 import { label as modelLabel, loadModel, model as drawModel } from './model.js';
 import { applyStatus, fetchPinned, fetchRepo, githubFetch, githubGraphql, list, parseRepo, parseStatus } from './repo.js';
@@ -42,7 +43,8 @@ const BACKGROUNDS = ['solid', 'transparent'];
 //   matrix  lista de modos de la matriz Glyph (`text`, `pulse`, `fluid`); `text` usa
 //           `text`, o `user` si no hay texto
 //   ferrofluid  true para el ferrofluido (bandas de luz, sin datos)
-//   globe   true para el globo de alambre que gira (decorativo, sin datos ni caja)
+//   globe   true para el planeta que gira (decorativo, sin datos ni caja)
+//   emblems lista de emblemas animados para títulos (telescope, sprout, abacus, mailbox, toolbox)
 //   model   `discoball` o la ruta de un .glb sin compresión, cuyo contenido va en `glb`;
 //           `frames` son los cuadros por vuelta del .glb (por defecto 24)
 //   background  `solid` (caja con fondo) o `transparent` (solo el borde). Sin él,
@@ -50,7 +52,7 @@ const BACKGROUNDS = ['solid', 'transparent'];
 //           (banner, nixie, iching, colofon, matrix) sin ella; ferrofluid no
 //           lleva caja, su contenedor es el plato
 export async function generate(
-  { repos = [], pinned, status = [], stack: stackJson, layout = 'card', nixie: kinds = [], user, year = new Date().getUTCFullYear(), banner, text, iching, colofon, names: showNames = true, matrix: modes = [], ferrofluid, globe, model: modelSource, glb, frames, background },
+  { repos = [], pinned, status = [], stack: stackJson, layout = 'card', nixie: kinds = [], user, year = new Date().getUTCFullYear(), banner, text, iching, colofon, names: showNames = true, matrix: modes = [], ferrofluid, globe, emblems = [], model: modelSource, glb, frames, background },
   { get, graphql, icon = iconSource() },
 ) {
   if (!(layout in LAYOUTS)) throw new Error(`layout: "${layout}" no existe; usa ${Object.keys(LAYOUTS).join(', ')}`);
@@ -58,8 +60,9 @@ export async function generate(
   if (repos.length && pinned) throw new Error('usa repos o pinned, no los dos');
   if (colofon && stackJson === undefined) throw new Error('colofon: falta stack, el stack.json cuyas categorías se vuelven bandas');
   if (!showNames && stackJson === undefined) throw new Error('names: solo aplica a los íconos de stack; pasa también stack');
-  if (!repos.length && !pinned && stackJson === undefined && !kinds.length && !banner && !iching && !modes.length && !ferrofluid && !globe && !modelSource)
-    throw new Error('no hay nada que generar: pasa repos, pinned, stack, nixie, banner, iching, matrix, ferrofluid, globe o model');
+  if (!repos.length && !pinned && stackJson === undefined && !kinds.length && !banner && !iching && !modes.length && !ferrofluid && !globe && !emblems.length && !modelSource)
+    throw new Error('no hay nada que generar: pasa repos, pinned, stack, nixie, banner, iching, matrix, ferrofluid, globe, emblems o model');
+  for (const name of emblems) if (!EMBLEMS.includes(name)) throw new Error(`emblems: "${name}" no existe; usa ${EMBLEMS.join(', ')}`);
   for (const kind of kinds) if (!KINDS.includes(kind)) throw new Error(`nixie: "${kind}" no existe; usa ${KINDS.join(', ')}`);
   if (new Set(kinds).size < kinds.length) throw new Error('nixie: hay una cifra repetida');
   if (kinds.length && !user) throw new Error('nixie: falta user, el usuario cuyas cifras se cuentan');
@@ -147,6 +150,10 @@ export async function generate(
     add('globe', drawGlobe, 'transparent');
     widgets.push({ name: 'globe', alt: globeLabel });
   }
+  for (const name of emblems) {
+    add(`emblem-${name}`, (t) => drawEmblem(name, t), 'transparent');
+    widgets.push({ name: `emblem-${name}`, alt: emblemLabel(name) });
+  }
   if (object) {
     add(`model-${object.name}`, (t) => drawModel(object, t), 'transparent');
     widgets.push({ name: `model-${object.name}`, alt: modelLabel(object) });
@@ -173,7 +180,7 @@ export function snippet(widgets, base) {
 
 // Lo que hacen igual el CLI y la Action: leer `stack.json` (ruta), generar,
 // escribir en `out` y devolver las rutas escritas y el snippet.
-export async function run({ repos, pinned, status, stack: stackPath, layout, nixie: kinds, user, banner, text, iching, colofon, names, matrix, ferrofluid, globe, model, frames, background, out, base }, token) {
+export async function run({ repos, pinned, status, stack: stackPath, layout, nixie: kinds, user, banner, text, iching, colofon, names, matrix, ferrofluid, globe, emblems, model, frames, background, out, base }, token) {
   let stackJson;
   if (stackPath) {
     try {
@@ -191,7 +198,7 @@ export async function run({ repos, pinned, status, stack: stackPath, layout, nix
     }
   }
   const { files, widgets } = await generate(
-    { repos, pinned, status, stack: stackJson, layout, nixie: kinds, user, banner, text, iching, colofon, names, matrix, ferrofluid, globe, model, glb, frames, background },
+    { repos, pinned, status, stack: stackJson, layout, nixie: kinds, user, banner, text, iching, colofon, names, matrix, ferrofluid, globe, emblems, model, glb, frames, background },
     { get: githubFetch(token), graphql: githubGraphql(token) },
   );
   mkdirSync(out, { recursive: true });
@@ -204,7 +211,7 @@ export async function run({ repos, pinned, status, stack: stackPath, layout, nix
 
 const USAGE = `Uso: node src/cli.js (--repos dueño/repo[:status][,…] | --pinned usuario) [--status repo:status,…]
                    [--stack stack.json [--colofon] [--no-names]] [--layout card|compact|row] [--nixie stars,commits --user usuario]
-                   [--banner [--text texto]] [--iching --user usuario] [--matrix text,pulse,fluid] [--ferrofluid] [--globe]
+                   [--banner [--text texto]] [--iching --user usuario] [--matrix text,pulse,fluid] [--ferrofluid] [--globe] [--emblems telescope,sprout,…]
                    [--model discoball|modelo.glb [--frames 24]]
                    [--background solid|transparent] [--out carpeta] [--base ruta-o-url]`;
 
@@ -227,6 +234,7 @@ if (import.meta.main) {
       matrix: { type: 'string' },
       ferrofluid: { type: 'boolean' },
       globe: { type: 'boolean' },
+      emblems: { type: 'string' },
       model: { type: 'string' },
       frames: { type: 'string' },
       background: { type: 'string' },
@@ -234,13 +242,13 @@ if (import.meta.main) {
       base: { type: 'string' },
     },
   });
-  if (!values.repos && !values.pinned && !values.stack && !values.nixie && !values.banner && !values.iching && !values.matrix && !values.ferrofluid && !values.globe && !values.model) {
+  if (!values.repos && !values.pinned && !values.stack && !values.nixie && !values.banner && !values.iching && !values.matrix && !values.ferrofluid && !values.globe && !values.emblems && !values.model) {
     console.error(USAGE);
     process.exit(2);
   }
   try {
     const { paths, html } = await run(
-      { ...values, repos: list(values.repos), status: list(values.status), nixie: list(values.nixie), matrix: list(values.matrix), frames: values.frames === undefined ? undefined : Number(values.frames) },
+      { ...values, repos: list(values.repos), status: list(values.status), nixie: list(values.nixie), matrix: list(values.matrix), emblems: list(values.emblems), frames: values.frames === undefined ? undefined : Number(values.frames) },
       process.env.GITHUB_TOKEN,
     );
     console.error(paths.join('\n'));
