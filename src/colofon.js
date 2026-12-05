@@ -8,6 +8,13 @@ import { W } from './card.js';
 import { iconImage } from './icons.js';
 import { label } from './stack.js';
 import { n, svg, text } from './svg.js';
+import tonal from '../icons/tonal.json' with { type: 'json' };
+
+// Logos que son una figura llena partida por colores (un hexágono, una etiqueta):
+// su silueta por transparencia sale lisa. Para ellos, la tinta sigue al brillo
+// de cada pixel (filtro `t`) y lo de adentro se sigue leyendo.
+const flat = (name) => name.toLowerCase().replace(/[\s_.-]+/g, '');
+const TONAL = new Set(tonal.map(flat));
 import { measure, truncate } from './text.js';
 
 export const H = 42; // la banda y lo justo para inclinarla; los extremos se desvanecen
@@ -32,7 +39,7 @@ function sequence(items, icons, t, names) {
   for (const item of items) {
     const icon = icons.get(item.icon);
     if (icon) {
-      parts.push(`<image x="${n(x)}" y="${CY - ICON / 2}" width="${ICON}" height="${ICON}" href="${iconImage(icon, t)}" filter="url(#k)"/>`);
+      parts.push(`<image x="${n(x)}" y="${CY - ICON / 2}" width="${ICON}" height="${ICON}" href="${iconImage(icon, t)}" filter="url(#${TONAL.has(flat(item.icon)) ? 't' : 'k'})"/>`);
       if (!names) {
         x += ICON + SOLO_GAP;
         continue;
@@ -69,6 +76,10 @@ export function colofon(category, index, t, icons, names = true) {
     `<defs>` +
     `<filter id="k" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">` +
     `<feFlood flood-color="${ink}"/><feComposite in2="SourceAlpha" operator="in"/></filter>` +
+    // Tonal: alfa = brillo del pixel (entre .3 y 1) dentro de la figura, en la tinta de la banda.
+    `<filter id="t" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">` +
+    `<feColorMatrix type="luminanceToAlpha"/><feComponentTransfer><feFuncA type="linear" slope=".7" intercept=".3"/></feComponentTransfer>` +
+    `<feComposite in2="SourceAlpha" operator="in" result="a"/><feFlood flood-color="${ink}"/><feComposite in2="a" operator="in"/></filter>` +
     `<linearGradient id="f"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="${FADE}" stop-color="#fff"/>` +
     `<stop offset="${1 - FADE}" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
     `<mask id="m" maskUnits="userSpaceOnUse" x="-20" y="0" width="${W + 40}" height="${H}">` +

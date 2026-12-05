@@ -21,4 +21,6 @@ Las marcas son de sus dueños; aquí solo indican con qué está hecho un proyec
 
 Todos los PNG: RGBA de 8 bits, a lo más 66 px de lado (3× los 22 px a los que se dibujan) y reducidos a 64 colores; así pesan de 2 a 8 KB y una banda del colofón con 14 logos cabe en 100 KB.
 
+`tonal.json` lista los logos que son una figura llena partida por colores (OR-Tools, tidyverse, seaborn, CatBoost): en el colofón su tinta sigue al brillo de cada pixel, porque su silueta por transparencia sale lisa.
+
 `alias.json` dirige nombres al ícono de otra cosa: Cypher (y CQL) al de Neo4j, porque no tiene logo propio; YOLO al de Ultralytics, Ray RLlib al de Ray, Claude Code al de Claude, Parselmouth al de Praat y MCP al de Model Context Protocol.

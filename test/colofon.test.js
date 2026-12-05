@@ -71,3 +71,11 @@ test('colofón: el snippet apila las bandas con <br>', () => {
   assert.match(html[0], /<\/picture><br>$/);
   assert.match(html[1], /<\/picture>$/);
 });
+
+test('colofon: los logos llenos de icons/tonal.json usan el filtro tonal; los demás, la silueta', async () => {
+  const { files } = await generate({ stack: { Datos: ['seaborn', 'statsmodels'] }, colofon: true, names: false }, fixtureDeps());
+  const svg = files.get('colofon-datos-dark.svg');
+  assert.match(svg, /<filter id="t"[^>]*><feColorMatrix type="luminanceToAlpha"\/>/);
+  assert.equal(svg.match(/filter="url\(#t\)"/g).length, 1);
+  assert.equal(svg.match(/filter="url\(#k\)"/g).length, 1);
+});
